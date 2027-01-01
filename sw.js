@@ -1,4 +1,4 @@
-const CACHE_NAME = "minhwa-matgo-pwa-v03";
+const CACHE_NAME = "minhwa-matgo-pwa-v04";
 const ASSETS = [
   "./",
   "./index.html",

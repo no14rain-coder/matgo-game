@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>민화 맞고 v0.3 — 상대 패 공개 & 도장깨기</title>
+<title>민화 맞고 v0.4 — 랜덤 BGM & 도장깨기</title>
 <style>
   :root {
     --safe-top: env(safe-area-inset-top, 6px);
@@ -811,7 +811,7 @@
   <!-- TOP BAR -->
   <div class="top-bar">
     <div class="brand-pill">
-      <span>🎴 맞고 v0.3</span>
+      <span>🎴 맞고 v0.4</span>
       <span class="streak-badge" id="streakBadge">🔥 2연승</span>
       <span class="nagari-badge" id="nagariBadge">나가리 ×2</span>
     </div>
@@ -1797,6 +1797,7 @@
   /* ==================== CORE GAME FLOW (FSM) ==================== */
   async function startNewGame(firstTurn = "USER") {
     closeModal();
+    pickRandomBgm(true);
     isBusy = true;
     selectedCardId = null;
 
@@ -2694,10 +2695,43 @@
   let bgmCustomName = "";
   let bgmHasCustom = false;
   let bgmLoadedOk = false;
+  const BGM_TRACKS = [
+    "./bgm.mp3",
+    "./bgm2.mp3",
+    "./bgm3.mp3",
+    "./bgm4.mp3",
+    "./bgm5.mp3",
+    "./bgm6.mp3"
+  ];
+  let lastBgmIdx = -1;
   let bgmCurrentUrl = "./bgm.mp3";
 
+  function pickRandomBgm(autoPlay = true) {
+    if (bgmHasCustom) return;
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * BGM_TRACKS.length);
+    } while (BGM_TRACKS.length > 1 && idx === lastBgmIdx);
+    lastBgmIdx = idx;
+    bgmCurrentUrl = BGM_TRACKS[idx];
+    bgmAudio.src = bgmCurrentUrl;
+    bgmAudio.volume = profile.bgmVol ?? 0.45;
+    if (autoPlay && profile.bgmOn) {
+      bgmAudio.play().catch(() => {});
+    }
+  }
+
   bgmAudio.addEventListener("canplay", () => { bgmLoadedOk = true; });
-  bgmAudio.addEventListener("error", () => { bgmLoadedOk = false; });
+  bgmAudio.addEventListener("error", () => {
+    bgmLoadedOk = false;
+    // If bgm2~bgm6 is not uploaded yet, fall back to ./bgm.mp3 automatically
+    if (!bgmHasCustom && bgmCurrentUrl !== "./bgm.mp3") {
+      bgmCurrentUrl = "./bgm.mp3";
+      lastBgmIdx = 0;
+      bgmAudio.src = bgmCurrentUrl;
+      if (profile.bgmOn) bgmAudio.play().catch(() => {});
+    }
+  });
 
   function openBgmDB() {
     return new Promise((resolve, reject) => {
@@ -2732,7 +2766,8 @@
         } else {
           bgmHasCustom = false;
           bgmCustomName = "";
-          bgmCurrentUrl = "./bgm.mp3";
+          pickRandomBgm(false);
+          return;
         }
         bgmAudio.src = bgmCurrentUrl;
         bgmAudio.volume = profile.bgmVol ?? 0.45;
@@ -2773,9 +2808,10 @@
 
   function openBgmModal() {
     const volPct = Math.round((profile.bgmVol ?? 0.45) * 100);
+    const curTrackName = bgmCurrentUrl.replace("./", "");
     const sourceLabel = bgmHasCustom
       ? `현재 곡: <b>${bgmCustomName}</b> (폰 저장됨)`
-      : `현재 곡: <b>bgm.mp3</b> (깃허브 기본 파일)`;
+      : `현재 곡: <b>${curTrackName}</b> (매 판 6곡 랜덤 재생)`;
     openModal(`
       <h3 class="m-title">🎵 배경음악 (BGM) 설정</h3>
       <p class="m-desc" style="margin-bottom:10px">
@@ -2794,8 +2830,9 @@
         <input type="range" id="mBgmVol" min="0" max="100" value="${volPct}" style="width:100%;accent-color:#f5d073">
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px">
-        <button class="pill-btn active" id="mBgmPick" style="flex:1;padding:8px">📂 내 폰 MP3 불러오기</button>
-        ${bgmHasCustom ? '<button class="pill-btn" id="mBgmReset" style="padding:8px">기본 bgm.mp3</button>' : ''}
+        ${!bgmHasCustom ? '<button class="pill-btn active" id="mBgmNext" style="flex:1;padding:8px">🔀 다른 곡 랜덤</button>' : ''}
+        <button class="pill-btn" id="mBgmPick" style="flex:1;padding:8px">📂 내 폰 MP3</button>
+        ${bgmHasCustom ? '<button class="pill-btn" id="mBgmReset" style="padding:8px">기본 6곡 랜덤</button>' : ''}
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <button class="pill-btn ${profile.haptic !== false ? "active" : ""}" id="mHapticToggle" style="flex:1;padding:8px">📳 진동(약하게): ${profile.haptic !== false ? "ON" : "OFF"}</button>
@@ -2818,6 +2855,13 @@
       document.getElementById("mBgmVolTxt").textContent = `${e.target.value}%`;
       saveProfile();
     };
+    const nextBtn = document.getElementById("mBgmNext");
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        pickRandomBgm(true);
+        openBgmModal();
+      };
+    }
     document.getElementById("mBgmPick").onclick = () => {
       document.getElementById("bgmFileInput").click();
     };
