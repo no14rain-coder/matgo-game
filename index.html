@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>민화 맞고 v0.1 — 진짜 손맛 고스톱</title>
+<title>민화 맞고 v0.2 — 도장깨기 & 미션 에디션</title>
 <style>
   :root {
     --safe-top: env(safe-area-inset-top, 6px);
@@ -88,8 +88,8 @@
   }
   @keyframes shakeLg {
     0%,100% { transform: translate(0,0); }
-    15% { transform: translate(-5px, 4px); }
-    35% { transform: translate(5px, -4px); }
+    15% { transform: translate(-3px, 2.5px); }
+    35% { transform: translate(3px, -2.5px); }
     55% { transform: translate(-4px, 3px); }
     75% { transform: translate(3px, -2px); }
   }
@@ -282,7 +282,7 @@
     gap: 6px;
     width: 100%;
     height: 100%;
-    padding-top: 16px;
+    padding-top: 34px;
   }
   .floor-side {
     display: grid;
@@ -653,6 +653,106 @@
     .deck-pile { width: 48px; height: 66px; }
     .deck-pile .hcard { width: 46px; height: 63px; }
   }
+
+  /* ==================== v0.2 THEMES ==================== */
+  #app.theme-teal {
+    background: radial-gradient(ellipse at 50% 44%, rgba(22, 94, 102, 0.82) 0%, rgba(11, 48, 56, 0.94) 58%, rgba(5, 22, 28, 1) 100%);
+  }
+  #app.theme-crimson {
+    background: radial-gradient(ellipse at 50% 44%, rgba(112, 26, 38, 0.82) 0%, rgba(58, 12, 20, 0.95) 58%, rgba(26, 5, 10, 1) 100%);
+  }
+  #app.theme-wood {
+    background: radial-gradient(ellipse at 50% 44%, rgba(102, 66, 34, 0.85) 0%, rgba(54, 32, 14, 0.95) 58%, rgba(26, 14, 6, 1) 100%);
+  }
+
+  /* Mission Banner & AI Speech Bubble */
+  .mission-bar {
+    position: absolute;
+    top: 28px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(12, 28, 20, 0.78);
+    border: 1px solid rgba(245, 208, 115, 0.35);
+    border-radius: 99px;
+    padding: 2px 10px;
+    font-size: 10px; font-weight: 800;
+    color: #f7f4ea;
+    white-space: nowrap;
+    max-width: 92%;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .mission-bar.done {
+    background: linear-gradient(135deg, rgba(217, 155, 30, 0.92), rgba(168, 108, 8, 0.92));
+    border-color: #fff2a6;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(245, 208, 115, 0.55);
+  }
+  .ai-bubble {
+    position: absolute;
+    top: 4px; right: 10px;
+    z-index: 15;
+    background: rgba(255, 252, 240, 0.95);
+    color: #1c1a14;
+    font-size: 10.5px; font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 12px 12px 2px 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    opacity: 0;
+    transform: translateY(-6px) scale(0.92);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: 68%;
+  }
+  .ai-bubble.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .streak-badge {
+    background: linear-gradient(135deg, #ff7b00, #d9251d);
+    color: #fff; font-size: 9.5px; font-weight: 900;
+    padding: 1.5px 6px; border-radius: 99px;
+    display: none;
+  }
+  .streak-badge.show { display: inline-block; }
+  .dojo-card {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    background: rgba(0,0,0,0.32);
+    border: 1.5px solid rgba(245,208,115,0.22);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    text-align: left;
+    cursor: pointer;
+    color: #fff;
+  }
+  .dojo-card.active {
+    border-color: var(--gold);
+    background: rgba(245,208,115,0.14);
+  }
+  .dojo-av {
+    font-size: 24px; width: 38px; height: 38px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.4);
+    border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .theme-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .theme-btn {
+    border-radius: 10px; padding: 10px 8px;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    background: rgba(0,0,0,0.32);
+    color: #fff; cursor: pointer;
+    font-size: 11.5px; font-weight: 800;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .theme-btn.active { border-color: var(--gold); background: rgba(245,208,115,0.16); }
+
 </style>
 </head>
 <body>
@@ -664,12 +764,14 @@
   <!-- TOP BAR -->
   <div class="top-bar">
     <div class="brand-pill">
-      <span>🎴 민화 맞고</span>
+      <span>🎴 맞고 v0.2</span>
+      <span class="streak-badge" id="streakBadge">🔥 2연승</span>
       <span class="nagari-badge" id="nagariBadge">나가리 ×2</span>
     </div>
     <div class="top-btns">
-      <button class="pill-btn" id="btnAiStyle">AI: 균형형</button>
-      <button class="pill-btn" id="btnOneTap">원터치 OFF</button>
+      <button class="pill-btn" id="btnDojo">🥋 도장</button>
+      <button class="pill-btn" id="btnTheme">🎨</button>
+      <button class="pill-btn" id="btnOneTap">원터치</button>
       <button class="pill-btn" id="btnInstall" title="홈 화면에 앱 설치">📲</button>
       <button class="pill-btn active" id="btnBgm" title="배경음악(BGM) 설정">🎵</button>
       <button class="pill-btn active" id="btnSfx" title="효과음 켜기/끄기">🔊</button>
@@ -698,7 +800,9 @@
 
   <!-- FLOOR & DECK ARENA -->
   <div class="arena">
+    <div class="ai-bubble" id="aiBubble"></div>
     <div class="turn-banner" id="turnBanner">패를 나누는 중...</div>
+    <div class="mission-bar" id="missionBar">🎯 미션 준비 중...</div>
     <div class="floor-layout">
       <div class="floor-side" id="floorLeft"></div>
       <div class="deck-wrap">
@@ -848,8 +952,20 @@
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   }
 
-  function vibrate(pattern) {
-    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  function vibrate(kind) {
+    if (profile.haptic === false) return;
+    try {
+      if (!navigator.vibrate) return;
+      // Softened, crisp micro-haptics (v0.2)
+      const map = {
+        tap: 5,
+        heavy: 10,
+        special: [8, 18, 10],
+        win: [10, 22, 14]
+      };
+      const pat = typeof kind === "string" ? (map[kind] || 6) : kind;
+      navigator.vibrate(pat);
+    } catch (e) {}
   }
 
   function playSlap(heavy = false) {
@@ -963,10 +1079,67 @@
   }
 
   /* ==================== PROFILE & PERSISTENCE ==================== */
-  const AI_STYLES = [
-    { id: "BALANCED", label: "균형형", name: "화투 고수 (균형형)" },
-    { id: "AGGRESSIVE", label: "공격형", name: "불나방 타짜 (공격형)" },
-    { id: "SAFE", label: "수비형", name: "철벽 장인 (수비형)" }
+  const DOJO_OPPONENTS = [
+    {
+      id: "SAFE", avatar: "👴", label: "동네 김씨", name: "동네 김씨 (수비형)",
+      ptVal: 1000, desc: "점당 1,000냥 · 7점 나면 칼같이 스톱!",
+      lines: {
+        start: ["허허, 한 판 가볍게 쳐보세.", "오늘은 내가 선을 잡아야지."],
+        go: ["음, 한 번만 더 가볼까?", "조심스럽게 고!"],
+        ppeok: ["아이고, 뻑이 나버렸네!", "허허, 손이 미끄러졌구먼."],
+        win: ["허허, 안전제일이 최고지!", "오늘 커피는 자네가 사게."],
+        lose: ["크으, 젊은 친구 손맛이 맵구먼!", "한 판 더 두세!"]
+      }
+    },
+    {
+      id: "BALANCED", avatar: "👩", label: "타짜 미자", name: "타짜 미자 (균형형)",
+      ptVal: 2000, desc: "점당 2,000냥 · 공수 밸런스가 탄탄한 고수",
+      lines: {
+        start: ["어머, 살살 쳐주세요~", "오늘 패가 꽤 잘 붙네요?"],
+        go: ["이 정도면 고 해도 되겠죠?", "한 번 더 달립니다, 고!"],
+        ppeok: ["어머나! 뻑이라니!", "앗, 잠깐 실수했어요."],
+        win: ["호호, 제가 한 수 위였네요~", "잘 먹었습니다!"],
+        lose: ["어머, 진짜 잘 치시네요!", "다음 판엔 안 봐드려요!"]
+      }
+    },
+    {
+      id: "AGGRESSIVE", avatar: "🕶️", label: "불나방 철수", name: "불나방 철수 (공격형)",
+      ptVal: 5000, desc: "점당 5,000냥 · 3고 이상 노리는 화끈한 승부사",
+      lines: {
+        start: ["인생은 한 방! 시원하게 붙어보자고!", "쫄리면 지는 거야!"],
+        go: ["당연히 고지! 스톱은 사치야!", "가즈아!! 한 번 더 고!"],
+        ppeok: ["크윽, 뻑?! 오히려 좋아!", "이거 자뻑으로 먹어주지."],
+        win: ["하하하! 이게 바로 타짜의 클라스지!", "시원하게 털어갑니다!"],
+        lose: ["으악! 고박만은 피하려 했는데!", "다시! 복수전 가자!"]
+      }
+    },
+    {
+      id: "BALANCED", avatar: "🐉", label: "전설의 화투신", name: "전설의 화투신 (최고수)",
+      ptVal: 10000, desc: "점당 10,000냥 · 초고배율 전설의 승부",
+      lines: {
+        start: ["네 손패는 이미 다 읽었다.", "전설의 무대에 온 것을 환영한다."],
+        go: ["아직 끝이 아니다. 고.", "배수를 더 키워볼까."],
+        ppeok: ["흥, 판이 재밌어지는군.", "잠시 숨을 고를 뿐이다."],
+        win: ["아직 수련이 부족하군.", "화투의 신에게 도전한 대가다."],
+        lose: ["대단하군... 진정한 고수를 만났다.", "인정하지. 다음 판도 기대하마."]
+      }
+    }
+  ];
+
+  const FELT_THEMES = [
+    { id: "classic", name: "전통 초록 담요", price: 0, cls: "" },
+    { id: "teal", name: "고급 청록 벨벳", price: 0, cls: "theme-teal" },
+    { id: "crimson", name: "궁중 자주 비단", price: 150000, cls: "theme-crimson" },
+    { id: "wood", name: "황금 원목 테이블", price: 300000, cls: "theme-wood" }
+  ];
+
+  const ROUND_MISSIONS = [
+    { id: "kwang2", text: "광 2장 이상 모으기", check: (p, b) => b.kCount >= 2 },
+    { id: "pi12", text: "피 12장 이상 모으기", check: (p, b) => b.piCount >= 12 },
+    { id: "godori2", text: "고도리(새) 2장 이상 모으기", check: (p, b) => b.godoriCount >= 2 },
+    { id: "dan1", text: "홍단·청단·초단 중 1개 완성", check: (p, b) => b.hong === 3 || b.cheong === 3 || b.cho === 3 },
+    { id: "yeol5", text: "열끗 5장 이상 모으기", check: (p, b) => b.yCount >= 5 },
+    { id: "tti5", text: "띠 5장 이상 모으기", check: (p, b) => b.tCount >= 5 }
   ];
 
   let profile = {
@@ -974,13 +1147,42 @@
     aiMoney: 100000,
     wins: 0,
     losses: 0,
+    winStreak: 0,
     nagariMult: 1,
     aiStyleIdx: 0,
     oneTap: false,
     sfx: true,
+    haptic: true,
     bgmOn: true,
-    bgmVol: 0.45
+    bgmVol: 0.45,
+    theme: "classic",
+    unlockedThemes: ["classic", "teal"]
   };
+
+  function getPointValue() {
+    return (DOJO_OPPONENTS[profile.aiStyleIdx] || DOJO_OPPONENTS[0]).ptVal;
+  }
+
+  let aiBubbleTimer = null;
+  function aiSay(category) {
+    const opp = DOJO_OPPONENTS[profile.aiStyleIdx] || DOJO_OPPONENTS[0];
+    const pool = (opp.lines && opp.lines[category]) || [];
+    if (!pool.length) return;
+    const line = pool[Math.floor(Math.random() * pool.length)];
+    const el = document.getElementById("aiBubble");
+    if (!el) return;
+    el.textContent = `${opp.avatar} "${line}"`;
+    el.classList.add("show");
+    clearTimeout(aiBubbleTimer);
+    aiBubbleTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function applyTheme() {
+    const app = document.getElementById("app");
+    app.classList.remove("theme-teal", "theme-crimson", "theme-wood");
+    const t = FELT_THEMES.find(x => x.id === profile.theme);
+    if (t && t.cls) app.classList.add(t.cls);
+  }
 
   function loadProfile() {
     try {
@@ -1117,13 +1319,17 @@
       mult *= 2;
       tags.push("고박 ×2");
     }
+    if (G.mission && G.mission.check(w, wb)) {
+      mult *= 2;
+      tags.push("🎯 미션 달성 ×2");
+    }
     if (profile.nagariMult > 1) {
       mult *= profile.nagariMult;
       tags.push(`나가리 이월 ×${profile.nagariMult}`);
     }
 
     const totalPts = scoreAfterGo * mult;
-    const money = totalPts * POINT_VALUE;
+    const money = totalPts * getPointValue();
     return { wb, lb, scoreAfterGo, mult, totalPts, money, tags };
   }
 
@@ -1221,7 +1427,7 @@
 
     playSlap(!!opts.heavy);
     triggerShake(!!opts.heavy);
-    vibrate(opts.heavy ? [25, 30, 45] : 18);
+    vibrate(opts.heavy ? "heavy" : "tap");
     spawnImpactFX(toX, toY, !!opts.heavy);
     await sleep(70);
     el.remove();
@@ -1230,10 +1436,18 @@
   /* ==================== RENDERING ==================== */
   function renderAll() {
     if (!G) return;
-    const aiStyle = AI_STYLES[profile.aiStyleIdx];
-    document.getElementById("btnAiStyle").textContent = `AI: ${aiStyle.label}`;
-    document.getElementById("aiName").textContent = aiStyle.name;
-    document.getElementById("btnOneTap").textContent = `원터치 ${profile.oneTap ? "ON" : "OFF"}`;
+    const aiStyle = DOJO_OPPONENTS[profile.aiStyleIdx] || DOJO_OPPONENTS[0];
+    document.getElementById("btnDojo").textContent = `${aiStyle.avatar} 도장`;
+    document.getElementById("aiName").textContent = `${aiStyle.name} · 점당 ${(aiStyle.ptVal/1000)}천`;
+    const aiAvEl = document.querySelector(".ai-zone .avatar");
+    if (aiAvEl) aiAvEl.textContent = aiStyle.avatar;
+    document.getElementById("btnOneTap").textContent = profile.oneTap ? "원터치 ON" : "원터치";
+    const stEl = document.getElementById("streakBadge");
+    if (stEl) {
+      stEl.textContent = `🔥 ${profile.winStreak || 0}연승`;
+      stEl.classList.toggle("show", (profile.winStreak || 0) >= 2);
+    }
+    applyTheme();
     document.getElementById("btnOneTap").classList.toggle("active", profile.oneTap);
     document.getElementById("btnSfx").textContent = profile.sfx ? "🔊" : "🔇";
     document.getElementById("btnSfx").classList.toggle("active", profile.sfx);
@@ -1316,6 +1530,17 @@
     else if (ub.cho === 2) tr.push(`<span class="jokbo-tag">초단 -1</span>`);
     if (ub.kCount === 2) tr.push(`<span class="jokbo-tag">광 -1</span>`);
     document.getElementById("jokboTracker").innerHTML = tr.join("");
+    const mBar = document.getElementById("missionBar");
+    if (mBar && G.mission) {
+      const mDone = G.mission.check(u, ub);
+      mBar.textContent = mDone ? `🎯 미션 달성! (${G.mission.text}) · 승리 시 ×2` : `🎯 미션: ${G.mission.text} (×2)`;
+      mBar.classList.toggle("done", mDone);
+      if (mDone && !G.missionDoneAnnounced) {
+        G.missionDoneAnnounced = true;
+        playSpecial("JJOK");
+        showCallout("🎯 미션 달성!", "이번 판 승리 시 배수 ×2!", 1000);
+      }
+    }
 
     // Turn Banner
     const tb = document.getElementById("turnBanner");
@@ -1545,6 +1770,8 @@
       floor: new Map(),
       ppeokOwner: new Map(),
       shakenMonths: new Set(),
+      mission: ROUND_MISSIONS[Math.floor(Math.random() * ROUND_MISSIONS.length)],
+      missionDoneAnnounced: false,
       players: {
         USER: makeEmptyPlayer("USER"),
         AI: makeEmptyPlayer("AI")
@@ -1570,6 +1797,7 @@
 
     renderAll();
     playSweep();
+    aiSay("start");
     await sleep(320);
 
     // Check Chongtong (4 of same month in initial hand)
@@ -1619,7 +1847,7 @@
     G.shakenMonths.add(`${pid}_${month}`);
     G.players[pid].shakeCount += 1;
     playSpecial("GO");
-    vibrate([20, 30, 40]);
+    vibrate("special");
     showCallout("흔들기!", `${month}월 3장 공개 · 승리 시 ×2`, 1100);
     renderAll();
   }
@@ -1820,6 +2048,7 @@
         p.ppeokCount += 1;
         playSpecial("PPEOK");
         showCallout("뻑!", p.ppeokCount >= 3 ? "3뻑 달성! 즉시 승리!" : `누적 ${p.ppeokCount}뻑`, 1050);
+        if (pid === "AI") aiSay("ppeok");
       } else if (beforeCountH === 2) {
         // 따닥!
         captured.push(handCard, deckCard, ...removeFloorMonth(handCard.month));
@@ -2007,7 +2236,7 @@
           p.goCount += 1;
           p.lastGoScore = b.base;
           playSpecial("GO");
-          vibrate([30, 40, 30]);
+          vibrate("special");
           showCallout(`${p.goCount}고!`, p.goCount >= 3 ? `전체 배수 ×${Math.pow(2, p.goCount - 2)} 돌입!` : `+${p.goCount}점 보너스`, 1100);
           renderAll();
           await sleep(850);
@@ -2025,6 +2254,7 @@
           p.lastGoScore = b.base;
           playSpecial("GO");
           showCallout(`AI ${p.goCount}고!`, p.goCount >= 3 ? "긴장감 폭발! 역전 기회!" : "상대가 계속 갑니다", 1100);
+          aiSay("go");
           renderAll();
           await sleep(950);
         }
@@ -2084,7 +2314,7 @@
     const ai = G.players.AI;
     const user = G.players.USER;
     const uScore = calcScoreBreakdown(user).base;
-    const style = AI_STYLES[profile.aiStyleIdx].id;
+    const style = (DOJO_OPPONENTS[profile.aiStyleIdx] || DOJO_OPPONENTS[0]).id;
 
     if (ai.hand.length <= 1) return "STOP";
     if (uScore >= 6) return "STOP";
@@ -2177,17 +2407,25 @@
     const st = calcFinalSettlement(winnerId);
     const isUser = winnerId === "USER";
     playSpecial(isUser ? "STOP" : "PPEOK");
-    vibrate(isUser ? [40, 50, 80] : 40);
+    vibrate(isUser ? "win" : "heavy");
 
     const paid = isUser ? Math.min(profile.aiMoney, st.money) : Math.min(profile.userMoney, st.money);
+    let streakBonus = 0;
     if (isUser) {
-      profile.userMoney += paid;
+      profile.winStreak = (profile.winStreak || 0) + 1;
+      if (profile.winStreak >= 2) {
+        streakBonus = Math.floor(paid * Math.min(0.5, (profile.winStreak - 1) * 0.1));
+      }
+      profile.userMoney += (paid + streakBonus);
       profile.aiMoney -= paid;
       profile.wins += 1;
+      aiSay("lose");
     } else {
+      profile.winStreak = 0;
       profile.userMoney -= paid;
       profile.aiMoney += paid;
       profile.losses += 1;
+      aiSay("win");
     }
     profile.nagariMult = 1;
     checkBankruptcy();
@@ -2201,7 +2439,8 @@
         <div class="res-row"><span>광 / 열끗 / 띠 / 피</span><b>${st.wb.kwangPts} / ${st.wb.yeolPts} / ${st.wb.ttiPts} / ${st.wb.piPts}점</b></div>
         <div class="res-row"><span>기본 점수 + 고(${G.players[winnerId].goCount}고)</span><b>${st.scoreAfterGo}점</b></div>
         <div class="res-row"><span>최종 배수</span><b>×${st.mult}</b></div>
-        <div class="res-row total"><span>최종 정산 (${st.totalPts}점)</span><span>${isUser ? "+" : "-"}${paid.toLocaleString()}냥</span></div>
+        ${streakBonus > 0 ? `<div class="res-row"><span>🔥 ${profile.winStreak}연승 보너스</span><b style="color:#ffba08">+${streakBonus.toLocaleString()}냥</b></div>` : ""}
+        <div class="res-row total"><span>최종 정산 (${st.totalPts}점)</span><span>${isUser ? "+" : "-"}${(paid + streakBonus).toLocaleString()}냥</span></div>
       </div>
       <button class="primary-btn" id="btnNextRound">다음 판 치기 (승자 선)</button>
     `);
@@ -2213,7 +2452,7 @@
     isBusy = true;
     const isUser = winnerId === "USER";
     const totalPts = basePts * profile.nagariMult;
-    const money = totalPts * POINT_VALUE;
+    const money = totalPts * getPointValue();
     const paid = isUser ? Math.min(profile.aiMoney, money) : Math.min(profile.userMoney, money);
     if (isUser) {
       profile.userMoney += paid; profile.aiMoney -= paid; profile.wins += 1;
@@ -2259,11 +2498,82 @@
   }
 
   /* ==================== HEADER CONTROLS ==================== */
-  document.getElementById("btnAiStyle").onclick = () => {
-    profile.aiStyleIdx = (profile.aiStyleIdx + 1) % AI_STYLES.length;
-    saveProfile();
-    renderAll();
-  };
+  function openDojoModal() {
+    openModal(`
+      <h3 class="m-title">🥋 맞고 도장 깨기</h3>
+      <p class="m-desc">상대를 고르면 점당 금액과 AI 성향이 즉시 바뀝니다.</p>
+      ${DOJO_OPPONENTS.map((o, idx) => `
+        <div class="dojo-card ${profile.aiStyleIdx === idx ? "active" : ""}" data-idx="${idx}">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="dojo-av">${o.avatar}</div>
+            <div>
+              <div style="font-size:13px;font-weight:900;color:var(--gold)">${o.name}</div>
+              <div style="font-size:11px;color:var(--sub);margin-top:2px">${o.desc}</div>
+            </div>
+          </div>
+          <span style="font-size:11px;font-weight:800;color:${profile.aiStyleIdx === idx ? "#9ef0c2" : "var(--sub)"}">${profile.aiStyleIdx === idx ? "대결 중" : "도전"}</span>
+        </div>
+      `).join("")}
+      <button class="primary-btn" id="mDojoClose" style="margin-top:6px;padding:9px;font-size:13px">닫기</button>
+    `);
+    document.querySelectorAll(".dojo-card").forEach(el => {
+      el.onclick = () => {
+        profile.aiStyleIdx = Number(el.dataset.idx);
+        saveProfile();
+        renderAll();
+        closeModal();
+        aiSay("start");
+      };
+    });
+    document.getElementById("mDojoClose").onclick = closeModal;
+  }
+
+  function openThemeModal() {
+    const unlocked = profile.unlockedThemes || ["classic", "teal"];
+    openModal(`
+      <h3 class="m-title">🎨 담요 & 테이블 스킨</h3>
+      <p class="m-desc">보유 머니: <b>${profile.userMoney.toLocaleString()}냥</b></p>
+      <div class="theme-grid">
+        ${FELT_THEMES.map(t => {
+          const isOwn = unlocked.includes(t.id) || t.price === 0;
+          const isCur = profile.theme === t.id;
+          return `
+            <button class="theme-btn ${isCur ? "active" : ""}" data-tid="${t.id}">
+              <span>${t.name}</span>
+              <span style="font-size:10px;color:${isCur ? "#9ef0c2" : "var(--gold)"}">
+                ${isCur ? "적용 중" : isOwn ? "적용하기" : `${t.price.toLocaleString()}냥`}
+              </span>
+            </button>`;
+        }).join("")}
+      </div>
+      <button class="primary-btn" id="mThemeClose" style="padding:9px;font-size:13px">닫기</button>
+    `);
+    document.querySelectorAll(".theme-btn").forEach(btn => {
+      btn.onclick = () => {
+        const tid = btn.dataset.tid;
+        const t = FELT_THEMES.find(x => x.id === tid);
+        if (!t) return;
+        if (!profile.unlockedThemes) profile.unlockedThemes = ["classic", "teal"];
+        if (!profile.unlockedThemes.includes(tid) && t.price > 0) {
+          if (profile.userMoney < t.price) {
+            showCallout("냥 부족!", `${t.price.toLocaleString()}냥이 필요합니다`, 900);
+            return;
+          }
+          profile.userMoney -= t.price;
+          profile.unlockedThemes.push(tid);
+          playSpecial("JJOK");
+        }
+        profile.theme = tid;
+        saveProfile();
+        renderAll();
+        openThemeModal();
+      };
+    });
+    document.getElementById("mThemeClose").onclick = closeModal;
+  }
+
+  document.getElementById("btnDojo").onclick = openDojoModal;
+  document.getElementById("btnTheme").onclick = openThemeModal;
   document.getElementById("btnOneTap").onclick = () => {
     profile.oneTap = !profile.oneTap;
     saveProfile();
@@ -2390,6 +2700,9 @@
         <button class="pill-btn active" id="mBgmPick" style="flex:1;padding:8px">📂 내 폰 MP3 불러오기</button>
         ${bgmHasCustom ? '<button class="pill-btn" id="mBgmReset" style="padding:8px">기본 bgm.mp3</button>' : ''}
       </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="pill-btn ${profile.haptic !== false ? "active" : ""}" id="mHapticToggle" style="flex:1;padding:8px">📳 진동(약하게): ${profile.haptic !== false ? "ON" : "OFF"}</button>
+      </div>
       <button class="primary-btn" id="mBgmClose" style="padding:9px;font-size:13px">닫기</button>
     `);
 
@@ -2423,6 +2736,12 @@
         openBgmModal();
       };
     }
+    document.getElementById("mHapticToggle").onclick = () => {
+      profile.haptic = (profile.haptic === false) ? true : false;
+      saveProfile();
+      if (profile.haptic) vibrate("tap");
+      openBgmModal();
+    };
     document.getElementById("mBgmClose").onclick = closeModal;
   }
 
