@@ -671,7 +671,8 @@
       <button class="pill-btn" id="btnAiStyle">AI: 균형형</button>
       <button class="pill-btn" id="btnOneTap">원터치 OFF</button>
       <button class="pill-btn" id="btnInstall" title="홈 화면에 앱 설치">📲</button>
-      <button class="pill-btn active" id="btnSfx">🔊</button>
+      <button class="pill-btn active" id="btnBgm" title="배경음악(BGM) 설정">🎵</button>
+      <button class="pill-btn active" id="btnSfx" title="효과음 켜기/끄기">🔊</button>
     </div>
   </div>
 
@@ -744,6 +745,7 @@
   <div class="modal-bg" id="modalBg">
     <div class="modal-box" id="modalBox"></div>
   </div>
+  <input type="file" id="bgmFileInput" accept="audio/*" style="display:none">
 </div>
 
 <script>
@@ -975,7 +977,9 @@
     nagariMult: 1,
     aiStyleIdx: 0,
     oneTap: false,
-    sfx: true
+    sfx: true,
+    bgmOn: true,
+    bgmVol: 0.45
   };
 
   function loadProfile() {
@@ -1233,6 +1237,11 @@
     document.getElementById("btnOneTap").classList.toggle("active", profile.oneTap);
     document.getElementById("btnSfx").textContent = profile.sfx ? "🔊" : "🔇";
     document.getElementById("btnSfx").classList.toggle("active", profile.sfx);
+    const bgmBtnEl = document.getElementById("btnBgm");
+    if (bgmBtnEl) {
+      bgmBtnEl.textContent = profile.bgmOn ? "🎵" : "🎵✕";
+      bgmBtnEl.classList.toggle("active", profile.bgmOn);
+    }
 
     const nagEl = document.getElementById("nagariBadge");
     nagEl.textContent = `나가리 ×${profile.nagariMult}`;
@@ -2268,6 +2277,176 @@
   };
 
 
+
+  /* ==================== BGM ENGINE (LOOP + ON/OFF + LOCAL/GITHUB MP3) ==================== */
+  const BGM_DB_NAME = "minhwa_matgo_bgm_db";
+  const BGM_STORE = "tracks";
+  const bgmAudio = new Audio();
+  bgmAudio.loop = true;
+  bgmAudio.preload = "auto";
+  let bgmCustomName = "";
+  let bgmHasCustom = false;
+  let bgmLoadedOk = false;
+  let bgmCurrentUrl = "./bgm.mp3";
+
+  bgmAudio.addEventListener("canplay", () => { bgmLoadedOk = true; });
+  bgmAudio.addEventListener("error", () => { bgmLoadedOk = false; });
+
+  function openBgmDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(BGM_DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(BGM_STORE);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveCustomBgm(blob, name) {
+    const db = await openBgmDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(BGM_STORE, "readwrite");
+      if (blob) tx.objectStore(BGM_STORE).put({ blob, name }, "custom_bgm");
+      else tx.objectStore(BGM_STORE).delete("custom_bgm");
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function loadSavedBgm() {
+    try {
+      const db = await openBgmDB();
+      const tx = db.transaction(BGM_STORE, "readonly");
+      const req = tx.objectStore(BGM_STORE).get("custom_bgm");
+      req.onsuccess = () => {
+        if (req.result && req.result.blob) {
+          bgmHasCustom = true;
+          bgmCustomName = req.result.name || "내 음악 파일";
+          bgmCurrentUrl = URL.createObjectURL(req.result.blob);
+        } else {
+          bgmHasCustom = false;
+          bgmCustomName = "";
+          bgmCurrentUrl = "./bgm.mp3";
+        }
+        bgmAudio.src = bgmCurrentUrl;
+        bgmAudio.volume = profile.bgmVol ?? 0.45;
+      };
+    } catch (e) {
+      bgmAudio.src = "./bgm.mp3";
+      bgmAudio.volume = profile.bgmVol ?? 0.45;
+    }
+  }
+
+  function tryPlayBgm() {
+    if (!profile.bgmOn) {
+      bgmAudio.pause();
+      return;
+    }
+    bgmAudio.volume = profile.bgmVol ?? 0.45;
+    if (bgmAudio.paused) {
+      bgmAudio.play().catch(() => {});
+    }
+  }
+
+  // Unlock BGM on first user tap anywhere (mobile browser policy)
+  function unlockBgmOnGesture() {
+    if (profile.bgmOn && bgmAudio.paused) {
+      bgmAudio.play().catch(() => {});
+    }
+  }
+  document.addEventListener("pointerdown", unlockBgmOnGesture, { passive: true });
+
+  // Pause BGM when app goes to background, resume when back
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      bgmAudio.pause();
+    } else if (profile.bgmOn) {
+      bgmAudio.play().catch(() => {});
+    }
+  });
+
+  function openBgmModal() {
+    const volPct = Math.round((profile.bgmVol ?? 0.45) * 100);
+    const sourceLabel = bgmHasCustom
+      ? `현재 곡: <b>${bgmCustomName}</b> (폰 저장됨)`
+      : `현재 곡: <b>bgm.mp3</b> (깃허브 기본 파일)`;
+    openModal(`
+      <h3 class="m-title">🎵 배경음악 (BGM) 설정</h3>
+      <p class="m-desc" style="margin-bottom:10px">
+        ${sourceLabel}<br>
+        <span style="font-size:11px;opacity:0.8">무한 반복 재생 · 효과음과 따로 조절 가능</span>
+      </p>
+      <div class="gostop-grid" style="margin-bottom:12px">
+        <button class="gs-btn ${profile.bgmOn ? "stop" : "go"}" id="mBgmToggle" style="grid-column:1 / -1;padding:10px">
+          <span class="big" style="font-size:16px">${profile.bgmOn ? "🔊 BGM 켜짐 (눌러서 끄기)" : "🔇 BGM 꺼짐 (눌러서 켜기)"}</span>
+        </button>
+      </div>
+      <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(245,208,115,0.22);border-radius:10px;padding:10px 12px;margin-bottom:12px;text-align:left">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px">
+          <span>BGM 볼륨</span><span id="mBgmVolTxt">${volPct}%</span>
+        </div>
+        <input type="range" id="mBgmVol" min="0" max="100" value="${volPct}" style="width:100%;accent-color:#f5d073">
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="pill-btn active" id="mBgmPick" style="flex:1;padding:8px">📂 내 폰 MP3 불러오기</button>
+        ${bgmHasCustom ? '<button class="pill-btn" id="mBgmReset" style="padding:8px">기본 bgm.mp3</button>' : ''}
+      </div>
+      <button class="primary-btn" id="mBgmClose" style="padding:9px;font-size:13px">닫기</button>
+    `);
+
+    document.getElementById("mBgmToggle").onclick = () => {
+      profile.bgmOn = !profile.bgmOn;
+      saveProfile();
+      renderAll();
+      if (profile.bgmOn) tryPlayBgm();
+      else bgmAudio.pause();
+      openBgmModal();
+    };
+    document.getElementById("mBgmVol").oninput = (e) => {
+      const v = Number(e.target.value) / 100;
+      profile.bgmVol = v;
+      bgmAudio.volume = v;
+      document.getElementById("mBgmVolTxt").textContent = `${e.target.value}%`;
+      saveProfile();
+    };
+    document.getElementById("mBgmPick").onclick = () => {
+      document.getElementById("bgmFileInput").click();
+    };
+    const resetBtn = document.getElementById("mBgmReset");
+    if (resetBtn) {
+      resetBtn.onclick = async () => {
+        await saveCustomBgm(null, "");
+        bgmHasCustom = false;
+        bgmCustomName = "";
+        bgmCurrentUrl = "./bgm.mp3";
+        bgmAudio.src = bgmCurrentUrl;
+        if (profile.bgmOn) tryPlayBgm();
+        openBgmModal();
+      };
+    }
+    document.getElementById("mBgmClose").onclick = closeModal;
+  }
+
+  document.getElementById("btnBgm").onclick = () => {
+    openBgmModal();
+  };
+
+  document.getElementById("bgmFileInput").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    await saveCustomBgm(file, file.name);
+    bgmHasCustom = true;
+    bgmCustomName = file.name;
+    bgmCurrentUrl = URL.createObjectURL(file);
+    bgmAudio.src = bgmCurrentUrl;
+    profile.bgmOn = true;
+    saveProfile();
+    renderAll();
+    tryPlayBgm();
+    openBgmModal();
+    showCallout("BGM 적용 완료!", file.name, 1100);
+    e.target.value = "";
+  });
+
   /* ==================== PWA SERVICE WORKER & INSTALL ==================== */
   let deferredInstallPrompt = null;
   const btnInstall = document.getElementById("btnInstall");
@@ -2318,6 +2497,7 @@
 
   /* ==================== BOOT ==================== */
   loadProfile();
+  loadSavedBgm();
   startNewGame("USER");
 })();
 </script>
