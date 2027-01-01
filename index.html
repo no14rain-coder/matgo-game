@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>민화 맞고 v0.2 — 도장깨기 & 미션 에디션</title>
+<title>민화 맞고 v0.3 — 상대 패 공개 & 도장깨기</title>
 <style>
   :root {
     --safe-top: env(safe-area-inset-top, 6px);
@@ -753,6 +753,53 @@
   }
   .theme-btn.active { border-color: var(--gold); background: rgba(245,208,115,0.16); }
 
+
+  /* ==================== v0.3 AI CAPTURED CARDS & DETAIL MODAL ==================== */
+  .ai-cap-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1fr 1fr 1.35fr;
+    gap: 4px;
+    margin-top: 4px;
+    cursor: pointer;
+  }
+  .ai-cap-grid .cap-box {
+    min-height: 40px;
+    padding: 2px 4px 3px;
+  }
+  .ai-cap-grid .cap-box-head {
+    font-size: 9px;
+    margin-bottom: 1px;
+  }
+  .ai-cap-grid .cap-cards-strip {
+    height: 28px;
+  }
+  .ai-cap-grid .cap-cards-strip .hcard {
+    width: 20px;
+    height: 27px;
+    margin-left: -9px;
+  }
+  .ai-cap-grid .cap-cards-strip .hcard:first-child { margin-left: 0; }
+  .cap-grid { cursor: pointer; }
+  .cap-detail-sec {
+    background: rgba(0,0,0,0.28);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    text-align: left;
+  }
+  .cap-detail-head {
+    display: flex; justify-content: space-between;
+    font-size: 11.5px; font-weight: 800; color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .cap-detail-cards {
+    display: flex; flex-wrap: wrap; gap: 5px;
+  }
+  .cap-detail-cards .hcard {
+    width: 44px; height: 60px; border-radius: 4px;
+  }
+
 </style>
 </head>
 <body>
@@ -764,7 +811,7 @@
   <!-- TOP BAR -->
   <div class="top-bar">
     <div class="brand-pill">
-      <span>🎴 맞고 v0.2</span>
+      <span>🎴 맞고 v0.3</span>
       <span class="streak-badge" id="streakBadge">🔥 2연승</span>
       <span class="nagari-badge" id="nagariBadge">나가리 ×2</span>
     </div>
@@ -794,7 +841,13 @@
     </div>
     <div class="ai-row-bottom">
       <div class="ai-hand-mini" id="aiHandMini"></div>
-      <div class="cap-summary-chips" id="aiCapSummary"></div>
+      <span style="font-size:9.5px;color:var(--sub);font-weight:700" id="aiCapHint">상대 획득 패 (터치 시 크게 보기 🔍)</span>
+    </div>
+    <div class="ai-cap-grid" id="aiCapGrid" title="터치하여 상대 획득 패 크게 보기">
+      <div class="cap-box"><div class="cap-box-head"><span>광</span><b id="aiCntKwang">0</b></div><div class="cap-cards-strip" id="aiCapKwang"></div></div>
+      <div class="cap-box"><div class="cap-box-head"><span>열끗</span><b id="aiCntYeol">0</b></div><div class="cap-cards-strip" id="aiCapYeol"></div></div>
+      <div class="cap-box"><div class="cap-box-head"><span>띠</span><b id="aiCntTti">0</b></div><div class="cap-cards-strip" id="aiCapTti"></div></div>
+      <div class="cap-box"><div class="cap-box-head"><span>피</span><b id="aiCntPi">0</b></div><div class="cap-cards-strip" id="aiCapPi"></div></div>
     </div>
   </div>
 
@@ -827,7 +880,7 @@
         <span class="score-pill" id="userScore">0점</span>
       </div>
     </div>
-    <div class="cap-grid">
+    <div class="cap-grid" id="userCapGrid" title="터치하여 내 획득 패 크게 보기">
       <div class="cap-box"><div class="cap-box-head"><span>광</span><b id="cntKwang">0</b></div><div class="cap-cards-strip" id="capKwang"></div></div>
       <div class="cap-box"><div class="cap-box-head"><span>열끗</span><b id="cntYeol">0</b></div><div class="cap-cards-strip" id="capYeol"></div></div>
       <div class="cap-box"><div class="cap-box-head"><span>띠</span><b id="cntTti">0</b></div><div class="cap-cards-strip" id="capTti"></div></div>
@@ -1489,12 +1542,14 @@
     aiHandEl.innerHTML = "";
     for (let i = 0; i < a.hand.length; i++) aiHandEl.appendChild(makeCardEl("card_back"));
 
-    document.getElementById("aiCapSummary").innerHTML = `
-      <span class="cap-chip">광 <b>${ab.kCount}</b></span>
-      <span class="cap-chip">열 <b>${ab.yCount}</b></span>
-      <span class="cap-chip">띠 <b>${ab.tCount}</b></span>
-      <span class="cap-chip">피 <b>${ab.piCount}</b></span>
-    `;
+    document.getElementById("aiCntKwang").textContent = ab.kCount + (ab.kwangPts ? ` (${ab.kwangPts}점)` : "");
+    document.getElementById("aiCntYeol").textContent = ab.yCount + (ab.yeolPts ? ` (${ab.yeolPts}점)` : "");
+    document.getElementById("aiCntTti").textContent = ab.tCount + (ab.ttiPts ? ` (${ab.ttiPts}점)` : "");
+    document.getElementById("aiCntPi").textContent = ab.piCount + (ab.piPts ? ` (${ab.piPts}점)` : "");
+    renderCapStrip("aiCapKwang", a.cap.kwang);
+    renderCapStrip("aiCapYeol", a.cap.yeol);
+    renderCapStrip("aiCapTti", a.cap.tti);
+    renderCapStrip("aiCapPi", a.cap.pi);
 
     // User Stats & Badges
     const uStats = document.getElementById("userStats");
@@ -2571,6 +2626,48 @@
     });
     document.getElementById("mThemeClose").onclick = closeModal;
   }
+
+
+  function openCapturedModal(pid) {
+    if (!G) return;
+    const p = G.players[pid];
+    const b = calcScoreBreakdown(p);
+    const opp = DOJO_OPPONENTS[profile.aiStyleIdx] || DOJO_OPPONENTS[0];
+    const title = pid === "AI" ? `${opp.avatar} ${opp.label}의 획득 패 (${b.withGo}점)` : `🎴 나의 획득 패 (${b.withGo}점)`;
+    const renderSec = (label, cntTxt, cards) => `
+      <div class="cap-detail-sec">
+        <div class="cap-detail-head"><span>${label}</span><span>${cntTxt}</span></div>
+        <div class="cap-detail-cards" data-sec="${label}">
+          ${cards.length === 0 ? '<span style="font-size:11px;color:var(--sub)">없음</span>' : ''}
+        </div>
+      </div>`;
+    openModal(`
+      <h3 class="m-title" style="font-size:16px">${title}</h3>
+      <div style="max-height:60vh;overflow-y:auto;margin:8px 0 12px">
+        ${renderSec("광", `${b.kCount}장 (${b.kwangPts}점)`, p.cap.kwang)}
+        ${renderSec("열끗", `${b.yCount}장 (${b.yeolPts}점)`, p.cap.yeol)}
+        ${renderSec("띠", `${b.tCount}장 (${b.ttiPts}점)`, p.cap.tti)}
+        ${renderSec("피", `${b.piCount}장 (${b.piPts}점)`, p.cap.pi)}
+      </div>
+      <button class="primary-btn" id="mCapClose" style="padding:9px;font-size:13px">닫기</button>
+    `);
+    const secs = [
+      ["광", p.cap.kwang],
+      ["열끗", p.cap.yeol],
+      ["띠", p.cap.tti],
+      ["피", p.cap.pi]
+    ];
+    secs.forEach(([lbl, arr]) => {
+      const wrap = document.querySelector(`.cap-detail-cards[data-sec="${lbl}"]`);
+      if (wrap && arr.length > 0) {
+        arr.forEach(c => wrap.appendChild(makeCardEl(c.id)));
+      }
+    });
+    document.getElementById("mCapClose").onclick = closeModal;
+  }
+
+  document.getElementById("aiCapGrid").onclick = () => openCapturedModal("AI");
+  document.getElementById("userCapGrid").onclick = () => openCapturedModal("USER");
 
   document.getElementById("btnDojo").onclick = openDojoModal;
   document.getElementById("btnTheme").onclick = openThemeModal;
